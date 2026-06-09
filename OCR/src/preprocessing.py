@@ -106,6 +106,36 @@ def binarize(image: np.ndarray, method: str = "adaptive") -> np.ndarray:
     )
 
 
+def grayscale_conversion(image: np.ndarray) -> np.ndarray:
+    """
+    Step 1 — convert a color image to grayscale.
+
+    Dissertation Figure 3.3: this is the first independent preprocessing
+    operation, applied alone before noise reduction or thresholding.
+    """
+    return to_grayscale(image)
+
+
+def noise_reduction(image: np.ndarray, kernel_size: int = 3) -> np.ndarray:
+    """
+    Step 2 — reduce noise on a grayscale image using median filtering.
+
+    Expects the output of ``grayscale_conversion``. Dissertation
+    Figure 3.4: applied independently to visualize denoising alone.
+    """
+    return denoise(image, kernel_size=kernel_size)
+
+
+def thresholding(image: np.ndarray, method: str = "adaptive") -> np.ndarray:
+    """
+    Step 3 — binarize a grayscale image (Otsu or adaptive threshold).
+
+    Expects the output of ``noise_reduction``. Dissertation Figure 3.5:
+    produces the final binary image fed to the OCR engine.
+    """
+    return binarize(image, method=method)
+
+
 def preprocess(image: np.ndarray, method: str = "adaptive") -> np.ndarray:
     """
     Full preprocessing pipeline: grayscale -> denoise -> binarize.
@@ -126,7 +156,7 @@ def preprocess(image: np.ndarray, method: str = "adaptive") -> np.ndarray:
     np.ndarray
         Preprocessed binary image, ready for OCR.
     """
-    gray = to_grayscale(image)
-    clean = denoise(gray, kernel_size=3)
-    binary = binarize(clean, method=method)
+    gray = grayscale_conversion(image)
+    clean = noise_reduction(gray, kernel_size=3)
+    binary = thresholding(clean, method=method)
     return binary

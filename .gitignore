@@ -1,5 +1,7 @@
-# Thesis / report generators and PDFs — not published to GitHub
+# Thesis / local-only assets
 docs/
+Memoire/
+Test images/
 
 # Python
 __pycache__/
@@ -11,9 +13,23 @@ __pycache__/
 venv/
 env/
 
+# Bundled local runtimes (not for GitHub)
+OCR/src/.codex_deps/
+OCR/src/.codex_tcl/
+OCR/src/.python_nuget/
+OCR/src/.python-installer.exe
+OCR/src/.python-nuget.zip
+OCR/src/.python.nupkg
+
+# Archives / temp
+*.zip
+OCR/_tmp_docx/
+OCR/_desk_chapter1_unpack/
+
 # OS / editor
 .DS_Store
 Thumbs.db
 *.swp
 .idea/
 .vscode/
+.cursor/

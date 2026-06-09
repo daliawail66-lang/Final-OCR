@@ -1,90 +1,86 @@
 # Smart Text Reader — OCR System
 
-**GitHub:** [daliawail66-lang/New-Ocr](https://github.com/daliawail66-lang/New-Ocr)
+**GitHub:** [daliawail66-lang/Final-OCR](https://github.com/daliawail66-lang/Final-OCR)
 
-OCR prototype built in Python for a Master 2 dissertation in
-Telecommunications Engineering. Topic: *A text reader for visually impaired
-users*. This repository covers **Chapter 1** of the dissertation: a full
-detection + recognition pipeline based on OpenCV and Tesseract, with a
-professional graphical interface.
+OCR prototype for a Master 2 dissertation: *A text reader for visually impaired users*. Implements a full **preprocessing → detection → recognition** pipeline using OpenCV and Tesseract, with a professional graphical interface designed for dissertation screenshots (Figures 3.1–3.7).
 
 ## Features
 
-- **Preprocessing** — grayscale, median denoising, Otsu or adaptive binarization
-- **Detection** — text localization via Tesseract's layout analysis (bounding boxes + confidence)
-- **Recognition** — per-region recognition using Tesseract's LSTM + CTC engine
-- **GUI** — dark-mode interface (customtkinter) with three views (Original, Preprocessed, Detection) and live metrics (regions, mean confidence, processing time)
+### Preprocessing (independent steps)
 
-The GitHub copy **does not include** a local `docs/` directory (thesis report scripts and generated PDFs). If you have that folder from the full project, you can run `python docs/generate_report.py` to build the Chapter 1 PDF offline.
+- **Grayscale Conversion** — single-channel luminance image
+- **Noise Reduction** — median-filter denoising
+- **Thresholding** — adaptive binarization for visualization
+- **Show Processing Steps** — Original → Grayscale → Noise Reduction → Thresholding in one window
+- **Preprocess All** — run all three steps at once
+
+### OCR pipeline
+
+- **Text Detection** — Tesseract layout analysis with bounding boxes and confidence scores
+- **Text Recognition** — full-page LSTM OCR on grayscale (sparse-text mode for photos/signs)
+- **Full Pipeline** — preprocess, detect, and recognize in one click
+
+### GUI
+
+- Dark-mode **customtkinter** interface
+- **Upload** or **drag-and-drop** image loading
+- **Resizable** window and live image preview
+- View tabs: Original, Grayscale, Noise Reduced, Thresholded, Detection
+- Live metrics: regions detected, mean confidence, processing time
+- Languages: `eng`, `fra`, `ara`, `eng+fra`
 
 ## Project structure
 
 ```
 OCR/
-├── main.py                  # Entry point (launches the GUI)
-├── generate_sample.py       # Creates a sample test image
+├── main.py
 ├── requirements.txt
-├── assets/
-│   └── sample.png           # Generated test image
 └── src/
-    ├── preprocessing.py     # grayscale / denoise / binarize
-    ├── detection.py         # text localization
-    ├── recognition.py       # Tesseract OCR
-    └── gui.py               # customtkinter UI
+    ├── preprocessing.py   # grayscale_conversion, noise_reduction, thresholding
+    ├── detection.py       # TextRegion, detect_text_regions, draw_bounding_boxes
+    ├── recognition.py     # recognize_full_image, recognize_regions
+    └── gui.py             # OCRApp, ProcessingStepsWindow, launch_gui
 ```
 
 ## Installation
 
-### 1. Install Tesseract OCR
+### Tesseract OCR
 
-Tesseract is a native binary; `pytesseract` is only a Python wrapper around it.
-
-- **Windows**: download the installer from
-  https://github.com/UB-Mannheim/tesseract/wiki and install to the default
-  path `C:\Program Files\Tesseract-OCR\`. The app auto-detects it.
-- **Linux**: `sudo apt install tesseract-ocr`
+- **Windows**: [UB-Mannheim installer](https://github.com/UB-Mannheim/tesseract/wiki) → `C:\Program Files\Tesseract-OCR\`
+- **Linux**: `sudo apt install tesseract-ocr tesseract-ocr-fra tesseract-ocr-ara`
 - **macOS**: `brew install tesseract`
 
-To recognize French or Arabic text, install the matching language packs:
-- Windows: select them during installation
-- Linux: `sudo apt install tesseract-ocr-fra tesseract-ocr-ara`
-
-### 2. Install Python dependencies
+### Python packages
 
 ```bash
 pip install -r requirements.txt
 ```
 
+Dependencies: `opencv-python`, `pytesseract`, `Pillow`, `numpy`, `customtkinter`, `windnd` (Windows drag-and-drop).
+
 ## Usage
-
-### Generate a test image
-
-```bash
-python generate_sample.py
-```
-
-This creates `assets/sample.png`, a 900×500 image with known text,
-useful for a first quick test.
-
-### Launch the GUI
 
 ```bash
 python main.py
 ```
 
-Workflow inside the app:
+### Dissertation screenshot guide
 
-1. **Load Image** — pick any image file
-2. **Preprocess** (optional) — see the binary image used by Tesseract
-3. **Detect** — see green bounding boxes around every detected text region
-4. **Recognize** — see the extracted text
-5. **Full Pipeline** — run all three stages at once
-6. **Save Text** — export the recognized text to a `.txt` file
+| Figure | How to capture |
+|--------|----------------|
+| 3.1 GUI Interface | Full application window |
+| 3.2 Original Image | Upload image → **Original** tab |
+| 3.3 Grayscale | **Grayscale** button → **Grayscale** tab |
+| 3.4 Noise Reduction | **Noise Reduction** button → **Noise Reduced** tab |
+| 3.5 Thresholding | **Thresholding** button → **Thresholded** tab |
+| 3.6 Text Detection | **Text Detection** → **Detection** tab |
+| 3.7 OCR Output | **Text Recognition** or **Full Pipeline** → right panel |
 
-The language selector supports English (`eng`), French (`fra`),
-Arabic (`ara`) and English + French (`eng+fra`) out of the box.
-Additional languages work if the corresponding `.traineddata` file
-is installed alongside Tesseract.
+## Technical notes
+
+- **Recognition** uses the **grayscale** image (not the binary threshold map) for best LSTM accuracy on photos.
+- **Detection** applies CLAHE enhancement and OCR-friendly resizing before calling Tesseract.
+- **PSM 11** (sparse text) is used for scene photos, billboards, and signs.
 
 ## License
 
